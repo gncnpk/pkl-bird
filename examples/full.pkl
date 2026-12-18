@@ -57,7 +57,7 @@ local config = new Bird.Config {
   bfds {
     new {
       interfaces {
-        new { pattern = "ens*"; intervalMs = 1500; multiplier = 5 }
+        new { pattern = "eth*"; intervalMs = 1500; multiplier = 5 }
       }
     }
   }
