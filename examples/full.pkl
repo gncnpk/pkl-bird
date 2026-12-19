@@ -11,7 +11,6 @@ local config = new Bird.Config {
     hostname = "router1"
     logSyslog = "all"
     timeformatRoute = "iso long"
-    rpkiReload = true
   }
 
   tables {
@@ -67,7 +66,7 @@ local config = new Bird.Config {
       stationAddress = "2001:db8:ffff::2"
       stationPort = 5000
       stationName = "router1"
-      monitoring { "all" }
+      monitoring { "pre_policy"; "post_policy" }
     }
   }
 

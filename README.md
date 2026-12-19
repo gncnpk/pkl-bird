@@ -16,12 +16,12 @@ pkl eval examples/full.pkl
 
 Typed support:
 
-- Global options: router ID, hostname, domain, logging, debug, time formats, BGP listen address, MRT dump, watchdog, CLI socket, graceful restart wait, RPKI reload, structured extra options
+- Global options: router ID, hostname, domain, logging, debug, time formats, BGP listen address, MRT dump, watchdog, CLI socket, graceful restart wait, structured extra options
 - Includes, constants, and tables: IPv4, IPv6, SADR, VPN, ROA4, ROA6, ASPA, Flowspec, Ethernet, MPLS
 - Channels: family, table, IGP table, preference, import and export table, filter names, none and all modes, limits, keep filtered, RPKI reload, next hop behavior, extended next hop, gateway, check link, structured extra options
 - BGP templates and sessions: roles, neighbor, local ASN and address, interface, source address, multihop, TTL security, password, passive, timers, graceful restart, route refresh, hostname advertisement, capabilities, first AS enforcement, local AS handling, MED and path metric options, next hop behavior, BFD, check link, strict bind, VRF, MPLS, extended messages, community handling, Add Paths, route limit, channels, structured extra options
 - RPKI: ROA4, ROA6, ASPA, RTR version range, refresh, retry, expire, ignore max length, TCP and SSH transport
-- BMP: station address, port, name, description, monitoring, route mirroring
+- BMP: station address, port, name, description, monitoring
 - BFD: interface patterns, intervals, multiplier, authentication, password
 - Kernel, device, direct, static, and pipe protocols
 - Static routes: via, device, blackhole, unreachable, prohibit, recursive, preference

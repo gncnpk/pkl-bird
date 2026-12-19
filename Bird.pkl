@@ -42,7 +42,6 @@ class GlobalOptions {
   watchdogTimeoutSeconds: Int(this > 0)? = null
   cliSocket: String? = null
   gracefulRestartWaitSeconds: Int(this >= 0)? = null
-  rpkiReload: Boolean? = null
   extraOptions: Listing<Option> = new {}
 }
 
@@ -186,7 +185,6 @@ class Bmp {
   stationName: String? = null
   stationDescription: String? = null
   monitoring: Listing<String> = new {}
-  routeMirroring: Boolean? = null
   extraOptions: Listing<Option> = new {}
 }
 
@@ -261,7 +259,6 @@ class Pipe {
   name: Name
   table: Name
   peerTable: Name
-  mode: "transparent"|"opaque" = "transparent"
   importFilter: String? = null
   exportFilter: String? = null
   extraOptions: Listing<Option> = new {}
@@ -466,8 +463,6 @@ local function renderGlobal(c: Config): String =
       + lineIf(g.cliSocket != null, "cli socket \"\(g.cliSocket)\";")
       + lineIf(g.gracefulRestartWaitSeconds != null,
           "graceful restart wait \(g.gracefulRestartWaitSeconds);")
-      + lineIf(g.rpkiReload != null,
-          "rpki reload \(if (g.rpkiReload == true) "on" else "off");")
       + renderOptions(g.extraOptions, "")
 
 local function renderRpki(r: Rpki): String =
@@ -501,11 +496,10 @@ local function renderRpki(r: Rpki): String =
 
 local function renderBmp(b: Bmp): String =
   "protocol bmp \(b.name) {\n"
-    + "    station address \(b.stationAddress) port \(b.stationPort);\n"
-    + optQuoted("station name", b.stationName)
-    + optQuoted("station description", b.stationDescription)
-    + b.monitoring.toList().map((m) -> "    monitoring \(m);\n").join("")
-    + optBool("route mirroring", b.routeMirroring)
+    + "    station address ip \(b.stationAddress) port \(b.stationPort);\n"
+    + optQuoted("system name", b.stationName)
+    + optQuoted("system description", b.stationDescription)
+    + b.monitoring.toList().map((m) -> "    monitoring rib in \(m) on;\n").join("")
     + renderOptions(b.extraOptions, "    ")
     + "}\n"
 
@@ -514,9 +508,9 @@ local function renderBfd(b: Bfd): String =
     + b.interfaces.toList().map((i) ->
         "    interface \"\(i.pattern)\" {\n"
           + lineIf(i.intervalMs != null, "        interval \(i.intervalMs) ms;")
-          + lineIf(i.rxIntervalMs != null, "        rx interval \(i.rxIntervalMs) ms;")
-          + lineIf(i.txIntervalMs != null, "        tx interval \(i.txIntervalMs) ms;")
-          + lineIf(i.idleTxIntervalMs != null, "        idle tx interval \(i.idleTxIntervalMs) ms;")
+          + lineIf(i.rxIntervalMs != null, "        min rx interval \(i.rxIntervalMs) ms;")
+          + lineIf(i.txIntervalMs != null, "        min tx interval \(i.txIntervalMs) ms;")
+          + lineIf(i.idleTxIntervalMs != null, "        idle min tx interval \(i.idleTxIntervalMs) ms;")
           + lineIf(i.multiplier != null, "        multiplier \(i.multiplier);")
           + lineIf(i.authentication != null, "        authentication \(i.authentication);")
           + lineIf(i.password != null, "        password \"\(i.password)\";")
@@ -586,7 +580,6 @@ local function renderPipe(p: Pipe): String =
   "protocol pipe \(p.name) {\n"
     + "    table \(p.table);\n"
     + "    peer table \(p.peerTable);\n"
-    + "    mode \(p.mode);\n"
     + lineIf(p.importFilter != null, "    import filter \(p.importFilter);")
     + lineIf(p.exportFilter != null, "    export filter \(p.exportFilter);")
     + renderOptions(p.extraOptions, "    ")
@@ -622,11 +615,11 @@ function render(c: Config): String =
       renderStatic(new Static { routes = c.staticRoutes }) else ""
     ...c.statics.toList().map((s) -> renderStatic(s))
     ...allRpkis.map((r) -> renderRpki(r))
+    ...c.rawBlocks
     ...c.bfds.toList().map((b) -> renderBfd(b))
     ...c.bmps.toList().map((b) -> renderBmp(b))
     ...c.pipes.toList().map((p) -> renderPipe(p))
     ...c.genericProtocols.toList().map((p) -> renderGeneric(p))
-    ...c.rawBlocks
     ...c.templates.toList().map((t) -> renderTemplate(c, t))
     ...c.sessions.toList().map((s) -> renderSession(c, s))
   })
