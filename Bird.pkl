@@ -306,6 +306,22 @@ class Config {
 
 }
 
+local function countChar(line: String, ch: String): Int =
+  line.chars.filter((c) -> c == ch).length
+
+local function renderRawLines(lines: List<String>, index: Int, depth: Int, acc: String): String =
+  if (index >= lines.length) acc
+  else
+    let (trimmed = lines[index].trim())
+    let (effectiveDepth = if (trimmed.startsWith("}") || trimmed.startsWith("]")) if (depth > 0) depth - 1 else 0 else depth)
+    let (delta = countChar(trimmed, "{") + countChar(trimmed, "[") - countChar(trimmed, "}") - countChar(trimmed, "]"))
+    let (nextDepth = if (depth + delta > 0) depth + delta else 0)
+    let (rendered = if (trimmed == "") "" else "    ".repeat(effectiveDepth) + trimmed)
+      renderRawLines(lines, index + 1, nextDepth, acc + rendered + "\n")
+
+local function normalizeRawBlock(block: String): String =
+  renderRawLines(block.replaceAll("\t", "    ").split("\n"), 0, 0, "").trim() + "\n"
+
 local function lineIf(condition: Boolean, line: String): String =
   if (condition) line + "\n" else ""
 
@@ -616,7 +632,7 @@ function render(c: Config): String =
       renderStatic(new Static { routes = c.staticRoutes }) else ""
     ...c.statics.toList().map((s) -> renderStatic(s))
     ...allRpkis.map((r) -> renderRpki(r))
-    ...c.rawBlocks
+    ...c.rawBlocks.toList().map((b) -> normalizeRawBlock(b))
     ...c.bfds.toList().map((b) -> renderBfd(b))
     ...c.bmps.toList().map((b) -> renderBmp(b))
     ...c.pipes.toList().map((p) -> renderPipe(p))
