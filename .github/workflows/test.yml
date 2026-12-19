@@ -64,7 +64,7 @@ jobs:
       - name: Build latest BIRD
         if: steps.bird-cache.outputs.cache-hit != 'true'
         run: |
-          git clone --depth 1 --branch "${{ steps.bird.outputs.tag }}" https://gitlab.labs.nic.cz/labs/bird.git /tmp/bird-src
+          git clone --depth 1 --branch "${{ steps.bird.outputs.tag }}" https://github.com/CZ-NIC/bird.git /tmp/bird-src
           cd /tmp/bird-src
           autoreconf
           ./configure --prefix=/tmp/bird-install
