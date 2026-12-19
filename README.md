@@ -1,4 +1,4 @@
-![pkl-bird](assets/pkl-bird-banner.png?v=2)
+![pkl-bird](assets/pkl-bird-banner-v5.png)
 
 # pkl-bird
 
