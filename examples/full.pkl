@@ -122,7 +122,7 @@ local config = new Bird.Config {
       }
     }
     new {
-      kind = "rip"
+      kind = "rip ng"
       name = "rip1"
       channels {
         new { family = "ipv6"; importAll = true; exportAll = true }
