@@ -333,8 +333,8 @@ local function renderOptions(options: Listing<Option>, indent: String): String =
   options.toList().map((o) -> renderOption(o, indent)).join("")
 
 local function renderChannel(ch: Channel): String =
-  "    \(ch.family) {\n"
-    + lineIf(ch.table != null, "        table \(ch.table);")
+  let (body =
+    lineIf(ch.table != null, "        table \(ch.table);")
     + lineIf(ch.igpTable != null, "        igp table \(ch.igpTable);")
     + lineIf(ch.preference != null, "        preference \(ch.preference);")
     + lineIf(ch.importTable == true, "        import table;")
@@ -361,8 +361,9 @@ local function renderChannel(ch: Channel): String =
     + lineIf(ch.gateway != null, "        gateway \(ch.gateway);")
     + lineIf(ch.checkLink != null,
         "        check link \(if (ch.checkLink == true) "on" else "off");")
-    + renderOptions(ch.extraOptions, "        ")
-    + "    };\n"
+    + renderOptions(ch.extraOptions, "        "))
+    if (body == "") "    \(ch.family);\n"
+    else "    \(ch.family) {\n" + body + "    };\n"
 
 local function renderChannels(channels: Listing<Channel>): String =
   channels.toList().map((ch) -> renderChannel(ch)).join("")
