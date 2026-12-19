@@ -1,3 +1,5 @@
+![pkl-bird](assets/pkl-bird-banner.png)
+
 # pkl-bird
 
 Typed Pkl package that renders BIRD 3.4 configuration.
