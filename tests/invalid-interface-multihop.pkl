@@ -1,19 +1,14 @@
-import "../Bird.pkl" as Bird
+amends "../Config.pkl"
 
-local config = new Bird.Config {
-  localAsn = 65000
-  sessions {
-    new {
-      name = "bad_session"
-      asn = 65000
-      neighbor = "2001:db8::1"
-      role = "peer"
-      interface = "eth0"
-      multihop = 2
-    }
+localAsn = 65000
+
+sessions {
+  new {
+    name = "bad_session"
+    asn = 65000
+    neighbor = "2001:db8::1"
+    role = "peer"
+    interface = "eth0"
+    multihop = 2
   }
-}
-
-output {
-  text = Bird.render(config)
 }
