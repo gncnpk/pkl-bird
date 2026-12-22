@@ -44,7 +44,12 @@ pkl eval examples/full.pkl
 ```
 
 Timer fields use native Pkl `Duration` values, for example `interval = 1500.ms`
-and `scanTime = 10.s`. Options BIRD requires explicitly are required here too:
+and `scanTime = 10.s`. Durations must be whole units BIRD accepts: fractional
+seconds and sub-millisecond BFD intervals are rejected instead of rounding.
+Switch options render explicit off (`graceful restart off;`, `bfd off;`,
+`import table off;`) so a session can override a template. Requires Pkl
+0.33.0 or newer (`@ModuleInfo minPklVersion`). See `examples/minimal.pkl`
+for the smallest useful config and `examples/full.pkl` for coverage. Options BIRD requires explicitly are required here too:
 there are no implicit render-time defaults. For RPKI that means `remote` plus
 at least one ROA/ASPA table, and ASPA needs explicit `minVersion = 2`.
 
@@ -63,7 +68,7 @@ Typed support:
 - Static routes: via, device, blackhole, unreachable, prohibit, recursive, preference
 - Generic structured protocols for OSPF, Babel, RIP, RadV, L3VPN, MPLS, Aggregator, and other BIRD protocols, using nested `Option` trees plus typed channels
 
-Validation includes ASN and port ranges, protocol name shape, unique BGP session and template names, interface versus multihop conflicts, ASPA requiring RTR version 2, RTR version range order, channel import and export mode conflicts, and static route action conflicts.
+Validation includes positive ASN and port values, protocol and filter name shape (core BIRD reserved words rejected), unique BGP session and template names, interface versus multihop conflicts, ASPA requiring RTR version 2, RTR version range order, channel import/export and next-hop conflicts, static route action conflicts, RPKI transport mismatches, and enum checks for BMP monitoring and BFD authentication.
 
 ## Migrating from `Bird.pkl`
 
@@ -85,6 +90,11 @@ gone; `Bird.pkl` was replaced by `Config.pkl`:
 - Root `localAsn` is optional, but then every session and template must set
   its own; this is enforced by type constraints on the listings.
 - Unnamed protocols render unnamed instead of getting generated names.
+- Stricter validation: fractional durations, ASN or port 0, invalid
+  monitoring/authentication/filter names, reserved names, and conflicting
+  channel, route, next-hop, or RPKI options now fail evaluation instead of
+  rendering invalid BIRD.
+- Generated header now says `cz.nic.bird` instead of `pkl-bird`.
 
 ## Limits
 
@@ -98,3 +108,9 @@ gone; `Bird.pkl` was replaced by `Config.pkl`:
 Golden output: `tests/full.expected.conf`
 
 Invalid config test: `tests/invalid-interface-multihop.pkl` should fail Pkl evaluation because a BGP session cannot set both interface and multihop.
+
+Facts tests: `tests/full.pkl` (run with `pkl test tests/full.pkl`) covers
+minimal rendering, explicit off, unnamed protocols, quote escaping, and
+rejection of fractional durations, zero ASN, reserved names, and
+conflicting options. `scripts/test.sh` runs all of the above plus
+`bird -p` on the full example.

@@ -13,6 +13,9 @@ trap 'rm -rf "$tmpdir"' EXIT
 "$PKL_BIN" eval examples/full.pkl > "$tmpdir/full.conf"
 diff -u tests/full.expected.conf "$tmpdir/full.conf"
 
+"$PKL_BIN" eval examples/minimal.pkl > "$tmpdir/minimal.conf"
+"$PKL_BIN" test tests/full.pkl
+
 if "$PKL_BIN" eval tests/invalid-interface-multihop.pkl > "$tmpdir/invalid.out" 2>&1; then
   echo "invalid-interface-multihop.pkl unexpectedly passed" >&2
   exit 1

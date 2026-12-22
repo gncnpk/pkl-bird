@@ -1,0 +1,19 @@
+amends "../Config.pkl"
+
+localAsn = 65000
+routerId = "192.0.2.1"
+
+devices {
+  new {}
+}
+
+sessions {
+  new {
+    name = "peer1"
+    asn = 65001
+    neighbor = "192.0.2.2"
+    channels {
+      new { family = "ipv4"; importAll = true; exportAll = true }
+    }
+  }
+}
